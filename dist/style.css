@@ -112,7 +112,7 @@ aside nav a,.exit{padding:14px;justify-content:flex-start;gap:14px;border-radius
 .workspace .btn{min-height:44px;font-size:.93rem;border-radius:11px;padding:0 18px}
 .workspace .panel{padding:26px 30px;border-radius:18px}
 .workspace .subscription{position:relative;overflow:hidden;padding:32px;isolation:isolate;background:linear-gradient(110deg,#1c1d21,#0c0d0f)}
-.slice{position:absolute;inset:0;z-index:-1;background:url(globe.webp) no-repeat right -45px top 17% / 54% auto;mix-blend-mode:screen;mask-image:linear-gradient(90deg,transparent 45%,black 78%)}
+.slice{position:absolute;inset:0;z-index:-1;background:url(globe.svg) no-repeat right -45px top 17% / 54% auto;mask-image:linear-gradient(90deg,transparent 45%,black 78%)}
 .status{background:#45dc990d;color:#6ce3ac;border-color:transparent;padding:0;background:none}
 .subscription h2{margin:13px 0 4px;font-size:2.25rem}
 .subscription .actions,.plan .actions{margin-top:24px}
