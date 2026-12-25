@@ -18,6 +18,14 @@ THIS SOFTWARE.
 <defs>
  <radialGradient id="corona"><stop offset="0%" stop-color="#ffcc00" stop-opacity="0"/><stop offset="78%" stop-color="#ffcc00" stop-opacity="0.05"/><stop offset="82%" stop-color="#ffb900" stop-opacity="0.16"/><stop offset="85%" stop-color="#ffcb00" stop-opacity="0.34"/><stop offset="86%" stop-color="#ffdb32" stop-opacity="0.72"/><stop offset="87%" stop-color="#ffcf1b" stop-opacity="0.4"/><stop offset="90%" stop-color="#ffb400" stop-opacity="0.12"/><stop offset="95%" stop-color="#ffb400" stop-opacity="0.03"/><stop offset="100%" stop-color="#ffb400" stop-opacity="0"/></radialGradient>
  <radialGradient id="sunlight"><stop offset="0%" stop-color="#ffe926" stop-opacity="1"/><stop offset="72%" stop-color="#fff44a" stop-opacity="1"/><stop offset="89%" stop-color="#ffe000" stop-opacity="1"/><stop offset="97%" stop-color="#ffeb19" stop-opacity="1"/><stop offset="99.2%" stop-color="#fff536" stop-opacity="1"/><stop offset="100%" stop-color="#fffbbd" stop-opacity="1"/></radialGradient>
+ <radialGradient id="notch-falloff" gradientUnits="userSpaceOnUse" cx="202" cy="847" r="115">
+  <stop offset="42%" stop-color="#000"/>
+  <stop offset="60%" stop-color="#333"/>
+  <stop offset="100%" stop-color="#fff"/>
+ </radialGradient>
+ <mask id="corona-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1000">
+  <rect width="1000" height="1000" fill="url(#notch-falloff)"/>
+ </mask>
  <mask id="cheese-holes" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1000" mask-type="luminance">
   <rect width="1000" height="1000" fill="#fff"/>
   <g fill="#000">
@@ -39,7 +47,7 @@ THIS SOFTWARE.
  <radialGradient id="beacon"><stop offset="0%" stop-color="#ffffff" stop-opacity="1"/><stop offset="13%" stop-color="#fff777" stop-opacity="1"/><stop offset="24%" stop-color="#ffea00" stop-opacity="0.92"/><stop offset="40%" stop-color="#ffce00" stop-opacity="0.5"/><stop offset="58%" stop-color="#ffcc00" stop-opacity="0.18"/><stop offset="100%" stop-color="#ffc400" stop-opacity="0"/></radialGradient>
 </defs>
 <g id="sun" mask="url(#cheese-holes)">
- <circle cx="456" cy="541" r="468" fill="url(#corona)"/>
+ <circle cx="456" cy="541" r="468" fill="url(#corona)" mask="url(#corona-mask)"/>
  <circle id="solar-disc" cx="456" cy="541" r="404" fill="url(#sunlight)"/>
 </g>
 <g id="earth">
