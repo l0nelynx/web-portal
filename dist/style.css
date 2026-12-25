@@ -33,12 +33,7 @@ nav a:hover,.plain:hover,footer a:hover,.language:hover,.accent,em{color:var(--y
 .account b,.menu,.homelink,.bottom{display:none}
 .hero{position:relative;display:flex;align-items:center;min-height:clamp(590px,47vw,705px);padding:62px 0;isolation:isolate}
 .earth{position:absolute;z-index:-1;right:-3%;width:54%;top:50%;transform:translateY(-49%);pointer-events:none}
-.earth img{width:100%;height:auto}
-.earth i{position:absolute;top:26.1%;left:56.5%;width:2.4%;aspect-ratio:1;border:1px solid #ffe741;border-radius:100%;transform:translate(-50%,-50%);animation:pulse 4s infinite ease-out}
-.earth i:nth-of-type(2){left:23.8%;top:61.5%;animation-delay:-2.3s}
-.earth i:last-child{left:88.7%;top:36.7%;animation-delay:-1.3s}
-@keyframes pulse{0%,30%{opacity:0}32%{opacity:.9}68%,100%{opacity:0;transform:translate(-50%,-50%) scale(3.2)}}
-@media(prefers-reduced-motion:reduce){.earth i{animation:none}}
+.world{display:block;width:100%;height:auto;aspect-ratio:1}
 .pill,.demo,.status{border-radius:100px;border:1px solid #ffeb2736;background:#ffea270c;color:var(--yellow);font-size:.875rem;line-height:1.4;padding:7px 14px;gap:8px;font-weight:650;width:fit-content}
 .pill:hover{background:#ffea271a}
 .hero h1{font-size:clamp(4.5rem,6.45vw,6.25rem);font-weight:800;line-height:1.035;letter-spacing:-.062em;margin:23px 0 24px}
@@ -112,8 +107,9 @@ aside nav a,.exit{padding:14px;justify-content:flex-start;gap:14px;border-radius
 .workspace .btn{min-height:44px;font-size:.93rem;border-radius:11px;padding:0 18px}
 .workspace .panel{padding:26px 30px;border-radius:18px}
 .workspace .subscription{position:relative;overflow:hidden;padding:32px;isolation:isolate;background:linear-gradient(110deg,#1c1d21,#0c0d0f)}
-.slice{position:absolute;inset:0;z-index:-1;background:url(globe.svg) no-repeat right -45px top 17% / 54% auto;mask-image:linear-gradient(90deg,transparent 45%,black 78%)}
+.slice{position:absolute;inset:0;z-index:-1;pointer-events:none;mask-image:linear-gradient(90deg,transparent 45%,black 78%)}
 .status{background:#45dc990d;color:#6ce3ac;border-color:transparent;padding:0;background:none}
+.slice .world{position:absolute;right:-45px;width:54%;top:17%;transform:translateY(-17%)}
 .subscription h2{margin:13px 0 4px;font-size:2.25rem}
 .subscription .actions,.plan .actions{margin-top:24px}
 .pair{gap:20px;margin:20px 0}
@@ -164,7 +160,8 @@ progress::-moz-progress-bar{background:var(--yellow)}
  .lower{padding-top:64px;scroll-margin-top:-20px}.clients,.pair{grid-template-columns:1fr;gap:14px}.clients{margin-top:24px}.clients article{padding:24px}.faq{padding-bottom:60px}footer{font-size:.84rem}summary{font-size:1rem}
  .workspace header{height:64px}.workspace .tools span{display:none}.avatar{margin-left:2px}.workspace .panel{padding:21px}.workspace .heading{margin:24px 0 18px}.heading h1{font-size:1.6rem}
  .workspace .btn{font-size:.875rem;padding:0 12px;gap:7px}.workspace .actions{gap:9px}.subscription h2{font-size:1.75rem}.subscription p{font-size:.9rem}
- .slice{background-size:290px;background-position:right -125px top -1px;opacity:.65;mask-image:linear-gradient(90deg,transparent 54%,black 98%)}
+ .slice .world{width:290px;right:-125px;top:-1px;transform:none}
+ .slice{opacity:.65;mask-image:linear-gradient(90deg,transparent 54%,black 98%)}
  .bottom a{font-size:.75rem;letter-spacing:-.02em}.list h3,.plan h3{font-size:1.1rem}.pair{margin:14px 0;grid-template-columns:1fr 1fr;gap:10px}.workspace .metric{padding:16px}.metric h3{font-size:1.28rem}.metric small,.accent,.metalabel{font-size:.84rem}.metalabel{gap:6px}.metric small{display:block}.list .actions{align-items:stretch}
 }
 @media(max-width:520px){

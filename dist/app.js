@@ -35,7 +35,7 @@ function landing(){
  <div class="actions">${button('download0',I('download')+getApp(),'btn primary')}${button('guide',I('book-open')+guide())}</div>
  <div class="platforms">${platforms.map((p,i)=>button('platform'+i,I(logos[i],i===3?23:17)+p,'plain')).join('')}</div>
  </div>
- <div class="earth" aria-hidden="true"><img src="eclipse.svg" alt="" width="1000" height="1000"><i></i><i></i><i></i></div>
+ <div class="earth" aria-hidden="true"><canvas class="world" width="1000" height="1000"></canvas></div>
  </section>
  <div class="stats">${stats.map(([icon,value,title])=>`<div>${I(icon,34)}<div><strong>${value}</strong><span>${title}</span></div></div>`).join('')}</div>
  <section class="lower" id="apps"><h2>${t('Выберите приложение','Choose your app')}</h2>
@@ -96,7 +96,7 @@ function remaining(days){
 const num=n=>n.toLocaleString(en?'en':'ru')
 function overview(){
  const p=plan()
- return `<article class="panel subscription"><div class="slice"></div><div class="status">${I('circle-check',17)}${t('Подписка активна','Subscription active')}</div>
+ return `<article class="panel subscription"><div class="slice" aria-hidden="true"><canvas class="world" width="1000" height="1000"></canvas></div><div class="status">${I('circle-check',17)}${t('Подписка активна','Subscription active')}</div>
  <h2>${p.name}</h2><p>${t('До ','Until ')+date(p.days)} · ${remaining(p.days)}</p>
  <div class="actions">${button('existing',I('sliders-horizontal',18)+config(),'btn primary')}${button('renew',I('calendar-days',18)+renew())}</div></article>
  <div class="pair"><div class="panel metric"><div class="metalabel">${I('arrow-down-up',18)}${t('Трафик','Traffic')}</div><h3>${num(p.used)} ${t('ГБ','GB')} <small>${p.limit?'/ '+p.limit+t(' ГБ',' GB'):t('без лимита','unlimited')}</small></h3>${p.limit?`<progress value="${p.used}" max="${p.limit}"></progress>`:''}</div>
@@ -132,6 +132,7 @@ function render(scroll=false){
  document.title=(dash?t('Личный кабинет','My account'):'CheezyVPN')+' · Cheeze Networks'
  dialog.close()
  root.innerHTML=dash?dashboard(page):landing()
+ rotation.mount(root.querySelector('.world'))
  if(scroll) {
   const section=document.getElementById(page)
   if(section)section.scrollIntoView()
