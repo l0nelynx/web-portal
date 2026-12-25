@@ -66,8 +66,8 @@ em{font-style:normal}
 .platforms{margin-top:30px;gap:25px;color:var(--grey);font-size:.9rem;font-weight:600}
 .platforms button{gap:8px}
 .stats,.panel{border:1px solid var(--line);border-radius:22px;background:linear-gradient(112deg,#10100f,var(--panel) 55%,#080808)}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:30px 0}
-.stats>div{align-items:flex-start;justify-content:center;gap:16px;padding:0 clamp(12px,1.8vw,26px)}
+.stats{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.78fr) minmax(0,1.30fr);padding:30px 0}
+.stats>div{align-items:flex-start;justify-content:center;gap:16px;padding:0 clamp(10px,1.2vw,20px)}
 .stats>div+div{border-left:1px solid var(--line)}
 .stats svg{color:var(--gold);stroke-width:1.6}
 .stats strong{display:block;color:var(--text);font-weight:800;font-size:clamp(1rem,1.48vw,1.32rem);line-height:1.2;text-wrap:balance}
@@ -180,7 +180,7 @@ progress::-moz-progress-bar{background:var(--yellow)}
  .hero .actions,.platforms{justify-content:center;margin-top:24px}.hero .btn{padding:0 16px}.hero .btn svg{display:block;width:17px}
  .platforms{gap:17px;margin-top:18px}.platforms svg{width:15px}
  .earth,.slice{display:none}
- .stats{grid-template-columns:1fr 1fr;row-gap:24px;border-radius:17px}.stats>div:nth-child(3){border:0}.stats>div{gap:7px}
+ .stats{grid-template-columns:1fr 1fr;row-gap:24px;border-radius:17px}.stats>div:nth-child(3){border:0}.stats>div{gap:7px;padding-inline:clamp(12px,1.8vw,26px)}
  .lower{padding-top:64px;scroll-margin-top:-20px}.clients,.pair{grid-template-columns:1fr;gap:14px}.clients{margin-top:24px}.clients article{padding:24px}.faq{padding-bottom:60px}footer{font-size:.84rem}summary{font-size:1rem}
  .workspace header{height:64px}.workspace .tools span{display:none}.avatar{margin-left:2px}.workspace .panel{padding:21px}.workspace .heading{margin:24px 0 18px}.heading h1{font-size:1.6rem}
  .workspace .btn{font-size:.875rem;padding:0 12px;gap:7px}.workspace .actions{gap:9px}.subscription h2{font-size:1.75rem}.subscription p{font-size:.9rem}
