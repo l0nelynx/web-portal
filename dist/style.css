@@ -30,7 +30,23 @@ nav,footer,.language{font-size:.94rem;font-weight:600}
 nav{gap:clamp(20px,2.4vw,40px);color:var(--copy)}
 nav a:hover,.plain:hover,footer a:hover,.language:hover,.accent,em{color:var(--yellow)}
 .tools{gap:26px}
-.language{gap:7px;color:var(--text)}
+.language-picker{position:relative;border:0}
+.language{justify-content:center;gap:7px;min-height:36px;padding:0 2px;color:var(--text)}
+.language-picker[open] svg{transform:none;color:inherit}
+.language-picker[open] .language{color:var(--yellow)}
+.language-picker[open] .language svg:last-child{transform:rotate(180deg)}
+.language-options{
+ position:absolute;z-index:5;right:0;top:calc(100% + 6px);
+ min-width:154px;padding:5px;border:1px solid var(--edge);border-radius:12px;
+ background:var(--surface);box-shadow:0 8px 22px #0009
+}
+.language-options button{
+ width:100%;min-height:38px;justify-content:space-between;padding:6px 10px;
+ border-radius:7px;font-size:.875rem;font-weight:650;white-space:nowrap
+}
+.language-options button:hover{background:var(--hover)}
+.language-options button[aria-pressed=true]{color:var(--yellow);background:var(--tint)}
+.language-options button:focus-visible{outline-offset:-2px}
 .btn,.icon,.os{color:var(--text);border:1px solid var(--edge);border-radius:13px;font-weight:700;background:var(--surface);min-height:54px;padding:0 24px;line-height:1.25}
 .btn:hover,.icon:hover,.os:hover{background:var(--hover);border-color:var(--hover-edge)}
 .btn.primary{background:var(--yellow);color:#161406;border-color:transparent}
@@ -50,12 +66,13 @@ em{font-style:normal}
 .platforms{margin-top:30px;gap:25px;color:var(--grey);font-size:.9rem;font-weight:600}
 .platforms button{gap:8px}
 .stats,.panel{border:1px solid var(--line);border-radius:22px;background:linear-gradient(112deg,#10100f,var(--panel) 55%,#080808)}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);padding:35px 0}
-.stats>div{justify-content:center;gap:20px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:30px 0}
+.stats>div{justify-content:center;gap:16px;padding:0 clamp(12px,1.8vw,26px)}
 .stats>div+div{border-left:1px solid var(--line)}
 .stats svg{color:var(--gold);stroke-width:1.6}
-.stats strong{display:block;color:var(--text);font-weight:800;font-size:clamp(1.6rem,2.1vw,2.05rem);line-height:1.2}
-.stats span{display:block;font-size:.93rem;color:var(--grey);margin-top:5px}
+.stats strong{display:block;color:var(--text);font-weight:800;font-size:clamp(1rem,1.48vw,1.32rem);line-height:1.2;text-wrap:balance}
+.stats strong.uptime{font-size:clamp(1.23rem,1.85vw,1.75rem)}
+.stats span{display:block;font-size:.875rem;color:var(--grey);margin-top:6px;text-wrap:balance}
 .lower{padding-top:108px;scroll-margin-top:-48px}
 h2{font-size:clamp(2rem,3.3vw,3rem);line-height:1.18;font-weight:800}
 h3{font-size:1.6rem}
@@ -148,17 +165,17 @@ progress::-moz-progress-bar{background:var(--yellow)}
 @media(max-width:1020px){
  .menu{display:flex}.top nav,footer nav{display:none}.hero{min-height:520px;padding:50px 0}
  .hero .actions{gap:10px}.hero .btn{padding:0 14px;min-height:48px;font-size:.875rem;gap:7px}
- .platforms{gap:16px}.stats{padding:28px 0}.stats>div{gap:12px}.stats strong{font-size:1.36rem}.stats svg{width:27px}.stats span{font-size:.84rem}
+ .platforms{gap:16px}.stats{padding:28px 0}.stats>div{gap:12px}.stats svg{width:27px}
  .dash{display:block}aside,.crumb{display:none}.homelink{display:flex}.workspace main{padding-bottom:120px}.bottom{display:flex;position:fixed;bottom:0;background:var(--panel);border-top:1px solid var(--line);width:100%;gap:0;justify-content:space-evenly;padding:8px 0 calc(8px + env(safe-area-inset-bottom))}
  .bottom a{flex-direction:column;gap:6px;flex:1;font-size:.82rem;background:transparent;padding:7px 0}
 }
 @media(max-width:850px){
  .hero .btn svg{display:none}.hero p{font-size:1.03rem}.hero h1{font-size:7.25vw}.hero .btn{padding:0 12px}.platforms{gap:12px;font-size:.83rem}.platforms button{gap:5px}
- .stats>div{flex-direction:column;text-align:center}.stats strong{font-size:1.45rem}.faq{display:block}.faq h2{margin-bottom:20px}
+ .stats>div{flex-direction:column;justify-content:flex-start;text-align:center}.faq{display:block}.faq h2{margin-bottom:20px}
 }
 @media(max-width:740px){
  .top .row{height:70px}.brand{font-size:1.05rem;gap:5px}.brand img{width:35px;height:35px}
- .tools{gap:16px}.account span,.top .language svg{display:none}.account b{display:block}.account{font-size:.86rem;min-height:38px;padding:0 12px;gap:6px}
+ .tools{gap:16px}.account span,.top .language svg:first-child{display:none}.account b{display:block}.account{font-size:.86rem;min-height:38px;padding:0 12px;gap:6px}
  .hero{display:block;padding:46px 0 0;text-align:center}.copy{position:relative;z-index:1}.pill{margin:auto;font-size:.815rem;padding:6px 12px}
  .hero h1{font-size:clamp(3.35rem,12.7vw,5.25rem);margin:18px 0;letter-spacing:-.055em}.hero p{width:100%;max-width:425px;margin:auto;font-size:1rem;line-height:1.55;text-wrap:balance}
  .hero .actions,.platforms{justify-content:center;margin-top:24px}.hero .btn{padding:0 16px}.hero .btn svg{display:block;width:17px}
@@ -183,7 +200,8 @@ progress::-moz-progress-bar{background:var(--yellow)}
  .hero h1{font-size:13.6vw}.platforms{gap:12px;font-size:.79rem}.platforms svg{width:13px}.workspace .panel{padding:16px}.bottom a{font-size:.715rem}.workspace .metric{padding:14px 10px}.workspace .btn{font-size:.82rem}
 }
 @media(max-width:359px){
- .top .language{display:none}.platforms{gap:8px;font-size:.75rem}.workspace .actions{flex-direction:column;align-items:stretch}.bottom a{font-size:.66rem}.workspace .tools{gap:5px}.workspace .metric{padding:12px 8px}.metalabel{font-size:.8rem}footer .brand{font-size:.85rem}
+ .top .row{width:94%;gap:8px}.top .account{width:35px;padding:0}.top .account b{display:none}.top .account svg{display:block}
+ .top .tools{gap:7px}.top .language{gap:4px}.platforms{gap:8px;font-size:.75rem}.workspace .actions{flex-direction:column;align-items:stretch}.bottom a{font-size:.66rem}.workspace .tools{gap:5px}.workspace .metric{padding:12px 8px}.metalabel{font-size:.8rem}footer .brand{font-size:.85rem}
 }
 html[lang=en] .hero h1{font-size:min(5.8vw,5.6rem)}
 #notice:not(:empty){width:max-content;max-width:90%;text-align:center}

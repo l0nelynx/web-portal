@@ -4,7 +4,16 @@ const t = (ru,eng) => en ? eng : ru
 const I = (name,size=20) => `<svg width="${size}" height="${size}" aria-hidden="true"><use href="icons.svg#${name}"></use></svg>`
 const button = (action,html,style='btn') => `<button class="${style}" data-action="${action}">${html}</button>`
 const brand = '<a class="brand" href="#home"><img src="logo.svg" width="43" height="43" alt="">Cheeze Networks</a>'
-const lang = () => button('lang',I('globe',18)+(en?'EN':'RU')+I('chevron-down',14),'language')
+function lang(placement='header'){
+ const current=en?'en':'ru'
+ const options=[['ru','Русский'],['en','English']].map(([code,label])=>
+  `<button type="button" lang="${code}" data-language="${code}" aria-pressed="${code===current}">${label}${code===current?I('check',16):''}</button>`
+ ).join('')
+ return `<details class="language-picker" id="language-${placement}">
+  <summary class="language" aria-label="${t('Язык: русский','Language: English')}">${I('globe',18)}${current.toUpperCase()}${I('chevron-down',14)}</summary>
+  <div class="language-options">${options}</div>
+ </details>`
+}
 const platforms = ['Windows','macOS','Linux','Android'], logos = ['windows11','apple','linux','android']
 const clients = ['CheezyVPN','CheezyClash']
 const platform = () => /Android/i.test(navigator.userAgent)?3:/Mac/i.test(navigator.userAgent)?1:/Linux/i.test(navigator.userAgent)?2:0
@@ -21,23 +30,25 @@ const qa = () => [
 ].map(([q,a])=>`<details><summary>${q}${I('plus')}</summary><p>${a}</p></details>`).join('')
 function landing(){
  const stats=[
- ['server','50+',t('Серверов','Servers')],['gauge',t('10 Гбит/с','10 Gbps'),t('Пиковая скорость','Peak speed')],
- ['shield-check',t('99,9%','99.9%'),t('Доступность сети','Network uptime')],['headset','24/7',t('Поддержка','Support')]]
+ ['layers','VLESS + REALITY',t('Современные протоколы','Modern protocols')],
+ ['gauge',t('Скорость','Speed'),t('Без дополнительных лимитов','No added speed limits')],
+ ['shield-check',t('99,9%','99.9%'),t('Доступность сети','Network uptime')],
+ ['network',t('Умная маршрутизация','Smart routing'),t('Гибкие правила для трафика','Flexible traffic rules')]]
  return `<header class="top"><div class="wrap row">${brand}<nav>${links()}</nav><div class="tools">${lang()}
- <a class="btn account" href="#dashboard">${I('user-round',18)}<span>${t('Личный кабинет','My account')}</span><b>${t('Кабинет','Account')}</b></a>
+ <a class="btn account" href="#dashboard" aria-label="${t('Личный кабинет','My account')}">${I('user-round',18)}<span>${t('Личный кабинет','My account')}</span><b>${t('Кабинет','Account')}</b></a>
  <button class="menu" data-action="menu" aria-label="${t('Меню','Menu')}">${I('menu',24)}</button></div></div></header>
  <main class="wrap">
  <section class="hero">
  <div class="copy">
  ${button('trial',I('gift',17)+trial(),'pill')}
  <h1>${t('Интернет','Internet')}<br><em>${t('без границ','without limits')}</em></h1>
- <p>${t('Быстрый и надёжный VPN для работы, общения и развлечений на всех ваших устройствах.','Fast, reliable VPN for work, streaming and staying in touch across your devices.')}</p>
+ <p>${t('Наш сервис обеспечивает частным пользователям и компаниям быстрый, безопасный и конфиденциальный доступ в интернет.','Our service gives individuals and businesses fast, secure, and private internet access.')}</p>
  <div class="actions">${button('download0',I('download')+getApp(),'btn primary')}${button('guide',I('book-open')+guide())}</div>
  <div class="platforms">${platforms.map((p,i)=>button('platform'+i,I(logos[i],i===3?23:17)+p,'plain')).join('')}</div>
  </div>
  <div class="earth" aria-hidden="true"><canvas class="world" width="1000" height="1000"></canvas></div>
  </section>
- <div class="stats">${stats.map(([icon,value,title])=>`<div>${I(icon,34)}<div><strong>${value}</strong><span>${title}</span></div></div>`).join('')}</div>
+ <div class="stats">${stats.map(([icon,value,title])=>`<div>${I(icon,30)}<div><strong${icon==='shield-check'?' class="uptime"':''}>${value}</strong><span>${title}</span></div></div>`).join('')}</div>
  <section class="lower" id="apps"><h2>${t('Выберите приложение','Choose your app')}</h2>
  <div class="clients">${clients.map((name,i)=>`<article class="panel"><div class="appicon">${i?I('terminal',29):'<img src="logo.svg" alt="" width="36">'}</div>
  <h3>${name}</h3><p>${i?t('Клиент с открытым кодом. Импортируйте свои конфигурации и задавайте правила маршрутизации.','An open-source client for custom configurations and routing rules.'):t('Зарегистрируйтесь в приложении и получите 14 дней бесплатно. Управляйте подпиской без ручной настройки.','Sign up in the app for a free 14-day trial. Manage your subscription without manual setup.')}</p>
@@ -119,7 +130,7 @@ function showRenew(i){
 function dashboard(page){
  const items=menuItems(),title=items.find(a=>a[0]===page)[2]
  const tabs=items.map(([id,icon,label])=>`<a href="#${id}" ${page===id?'aria-current="page"':''}>${I(icon,20)}${label}</a>`).join('')
- const body={dashboard:overview,plans,devices:deviceList,support:()=>`<div class="panel list">${qa()}<div class="actions">${button('guide',I('book-open',18)+guide())}${button('download0',I('download',18)+getApp())}</div></div>`,settings:()=>`<div class="panel list"><div class="row"><h3>${t('Язык','Language')}</h3>${lang()}</div><div class="row"><p>${t('Восстановить демоданные','Restore sample data')}</p>${button('reset',I('refresh-cw',17)+t('Сбросить','Reset'))}</div></div>`}
+ const body={dashboard:overview,plans,devices:deviceList,support:()=>`<div class="panel list">${qa()}<div class="actions">${button('guide',I('book-open',18)+guide())}${button('download0',I('download',18)+getApp())}</div></div>`,settings:()=>`<div class="panel list"><div class="row"><h3>${t('Язык','Language')}</h3>${lang('settings')}</div><div class="row"><p>${t('Восстановить демоданные','Restore sample data')}</p>${button('reset',I('refresh-cw',17)+t('Сбросить','Reset'))}</div></div>`}
  return `<div class="dash"><aside>${brand}<nav>${tabs}</nav><a class="exit" href="#home">${I('log-out')}${t('На главную','Home')}</a></aside><div class="workspace">
  <header class="row"><a class="homelink" href="#home"><img src="logo.svg" alt="${t('На главную','Home')}" width="36"></a><span class="crumb">${t('Личный кабинет','My account')}</span><span class="demo">${t('Деморежим','Demo mode')}</span><div class="tools">${lang()}<a class="avatar" href="#settings" aria-label="${t('Настройки','Settings')}">A</a><span>alex@example.com</span></div></header>
  <main><div class="row heading"><h1>${title}</h1>${page==='dashboard'?button('switch',t('Мои подписки','My plans')+I('chevron-down',16)):''}</div>${body[page]()}</main>
@@ -147,6 +158,19 @@ function toast(message){
  timer=setTimeout(()=>box.textContent='',3000)
 }
 document.addEventListener('click',e=>{
+ const picker=e.target.closest('.language-picker')
+ root.querySelectorAll('.language-picker[open]').forEach(openPicker=>{
+  if(openPicker!==picker)openPicker.open=false
+ })
+ const language=e.target.closest('button[data-language]')?.dataset.language
+ if(language){
+  en=language==='en'
+  localStorage.setItem('cheeze-language',language)
+  const pickerId=picker.id
+  render()
+  document.getElementById(pickerId).querySelector('summary').focus()
+  return
+ }
  if(e.target===dialog){
   const b=dialog.getBoundingClientRect()
   if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dialog.close()
@@ -157,8 +181,6 @@ document.addEventListener('click',e=>{
  const i=+act.slice(-1)
  if(act==='close')dialog.close()
  if(act==='menu')modal(t('Меню','Menu'),'<nav class="mobilemenu">'+links()+'</nav>')
- if(act==='lang')modal(t('Язык','Language'),'<div class="files">'+['Русский','English'].map((l,j)=>button('setlang'+j,l+(j===+en?I('check'):''),'')).join('')+'</div>')
- if(act.startsWith('setlang')){en=!!i;localStorage.setItem('cheeze-language',en?'en':'ru');render()}
  if(act.startsWith('download')||act==='trial'){client=i||0;os=platform();download()}
  if(act.startsWith('platform')){os=i;client=0;download()}
  if(act.startsWith('os')){os=i;download();dialog.querySelector('.selected').focus()}
@@ -176,6 +198,17 @@ document.addEventListener('click',e=>{
  if(act.startsWith('remove'))modal(t('Удалить устройство?','Remove device?'),`<p>${model.devices[i][1]}</p><div class="actions">${button('delete'+i,t('Удалить','Remove'),'btn danger')}${button('close',t('Отмена','Cancel'))}</div>`)
  if(act.startsWith('delete')){model.devices.splice(i,1);render()}
  if(act==='reset'){model=demo();render();toast(t('Демоданные восстановлены','Sample data restored'))}
+})
+root.addEventListener('keydown',e=>{
+ if(e.key!=='Escape')return
+ const picker=e.target.closest('.language-picker[open]')
+ if(!picker)return
+ picker.open=false
+ picker.querySelector('summary').focus()
+})
+root.addEventListener('focusout',e=>{
+ const picker=e.target.closest('.language-picker[open]')
+ if(picker&&e.relatedTarget&&!picker.contains(e.relatedTarget))picker.open=false
 })
 document.addEventListener('submit',async e=>{
  e.preventDefault()
