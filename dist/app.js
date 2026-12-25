@@ -31,7 +31,7 @@ const qa = () => [
 function landing(){
  const stats=[
  ['layers','VLESS + REALITY',t('Современные протоколы','Modern protocols')],
- ['gauge',t('Скорость','Speed'),t('Без дополнительных лимитов','No added speed limits')],
+ ['gauge',t('Без лимитов','No limits'),t('Без дополнительных ограничений скорости','No additional speed restrictions')],
  ['shield-check',t('99,9%','99.9%'),t('Доступность сети','Network uptime')],
  ['network',t('Умная маршрутизация','Smart routing'),t('Гибкие правила для трафика','Flexible traffic rules')]]
  return `<header class="top"><div class="wrap row">${brand}<nav>${links()}</nav><div class="tools">${lang()}
@@ -48,7 +48,7 @@ function landing(){
  </div>
  <div class="earth" aria-hidden="true"><canvas class="world" width="1000" height="1000"></canvas></div>
  </section>
- <div class="stats">${stats.map(([icon,value,title])=>`<div>${I(icon,30)}<div><strong${icon==='shield-check'?' class="uptime"':''}>${value}</strong><span>${title}</span></div></div>`).join('')}</div>
+ <div class="stats">${stats.map(([icon,value,title])=>`<div>${I(icon,30)}<div><strong>${value}</strong><span>${title}</span></div></div>`).join('')}</div>
  <section class="lower" id="apps"><h2>${t('Выберите приложение','Choose your app')}</h2>
  <div class="clients">${clients.map((name,i)=>`<article class="panel"><div class="appicon">${i?I('terminal',29):'<img src="logo.svg" alt="" width="36">'}</div>
  <h3>${name}</h3><p>${i?t('Клиент с открытым кодом. Импортируйте свои конфигурации и задавайте правила маршрутизации.','An open-source client for custom configurations and routing rules.'):t('Зарегистрируйтесь в приложении и получите 14 дней бесплатно. Управляйте подпиской без ручной настройки.','Sign up in the app for a free 14-day trial. Manage your subscription without manual setup.')}</p>
