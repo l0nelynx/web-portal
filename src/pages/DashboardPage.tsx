@@ -2,12 +2,12 @@ import {
   ChevronLeft,
   ChevronRight,
   Headset,
+  LayoutDashboard,
   Laptop,
   LogOut,
   Menu,
-  ShieldCheck,
+  Settings,
   ShoppingCart,
-  Wifi,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
@@ -17,6 +17,7 @@ import { useAuth } from "../auth/AuthContext";
 import { useLang } from "../locale";
 import { pageView } from "../analytics";
 import BrandLogo from "../components/BrandLogo";
+import PortalLanguage from "../components/PortalLanguage";
 import { BRAND_NAME } from "../branding";
 import { useMediaQuery } from "../hooks/useMediaQuery";
 import { cn } from "@/lib/utils";
@@ -32,7 +33,7 @@ export default function DashboardPage() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { L, toggle } = useLang();
+  const { L } = useLang();
   const isMobile = !useMediaQuery("(min-width: 768px)");
 
   const requestedTab = searchParams.get("tab");
@@ -48,11 +49,11 @@ export default function DashboardPage() {
   useEffect(() => { pageView(`/dashboard/${tab}`); }, [tab]);
 
   const MENU_ITEMS: { key: TabKey; icon: React.ReactNode; label: string }[] = [
-    { key: "subscription", icon: <Wifi size={16} />, label: L.menu_subscription },
-    { key: "buy", icon: <ShoppingCart size={16} />, label: L.menu_buy },
-    { key: "devices", icon: <Laptop size={16} />, label: L.menu_devices },
-    { key: "support", icon: <Headset size={16} />, label: L.menu_support },
-    { key: "settings", icon: <ShieldCheck size={16} />, label: L.menu_settings },
+    { key: "subscription", icon: <LayoutDashboard size={18} aria-hidden />, label: L.menu_subscription },
+    { key: "buy", icon: <ShoppingCart size={18} aria-hidden />, label: L.menu_buy },
+    { key: "devices", icon: <Laptop size={18} aria-hidden />, label: L.menu_devices },
+    { key: "support", icon: <Headset size={18} aria-hidden />, label: L.menu_support },
+    { key: "settings", icon: <Settings size={18} aria-hidden />, label: L.menu_settings },
   ];
 
   async function handleLogout() {
@@ -73,7 +74,7 @@ export default function DashboardPage() {
 
   function renderTab() {
     switch (tab) {
-      case "subscription": return <SubscriptionTab onBuy={() => selectTab("buy")} onRenew={(id) => selectTab("buy", id, true)} />;
+      case "subscription": return <SubscriptionTab onBuy={() => selectTab("buy")} onRenew={(id) => selectTab("buy", id, true)} onDevices={() => selectTab("devices")} />;
       case "buy": return (
         <BuyTab key={targetId ?? String(renewing)} targetSubscriptionId={targetId} renewing={renewing} />
       );
@@ -83,8 +84,6 @@ export default function DashboardPage() {
     }
   }
 
-  const shortName = BRAND_NAME.split(" ")[0];
-
   /* ── Sidebar content shared between sidebar and drawer ─────────────── */
   function renderNav(drawer = false) {
     const collapsedNow = collapsed && !drawer;
@@ -92,26 +91,29 @@ export default function DashboardPage() {
       <div className="flex h-full flex-col">
         <Link
           to="/"
+          aria-label={L.instruction_back_home}
           className={cn(
-            "flex flex-shrink-0 items-center gap-2.5 overflow-hidden border-b border-border py-5 no-underline transition-[padding]",
+            "portal-brand flex min-h-20 shrink-0 items-center gap-2 overflow-hidden py-5 no-underline",
             collapsedNow ? "px-[18px]" : "px-6",
           )}
         >
-          <BrandLogo size={32} style={{ flexShrink: 0 }} />
+          <BrandLogo size={collapsedNow ? 36 : 39} style={{ flexShrink: 0 }} />
           {!collapsedNow && (
-            <span className="whitespace-nowrap text-[15px] font-semibold text-foreground">{shortName}</span>
+            <span className="truncate">{BRAND_NAME}</span>
           )}
         </Link>
 
-        <div className="flex-1 overflow-y-auto py-3">
+        <nav aria-label={L.dashboard_navigation} className="flex-1 overflow-y-auto px-2 py-5">
           {MENU_ITEMS.map((item) => (
             <button
               key={item.key}
+              type="button"
               onClick={() => selectTab(item.key)}
               aria-current={tab === item.key ? "page" : undefined}
               title={collapsedNow ? item.label : undefined}
+              aria-label={item.label}
               className={cn(
-                "mx-2 mb-1 flex w-[calc(100%-16px)] items-center gap-3 rounded-lg px-4 py-2.5 text-left text-sm transition-colors",
+                "mx-2 mb-1 flex min-h-11 w-[calc(100%-16px)] items-center gap-3 rounded-xl px-4 py-2.5 text-left text-sm font-semibold transition-colors",
                 collapsedNow && "justify-center px-0",
                 tab === item.key
                   ? "bg-sidebar-accent text-sidebar-accent-foreground"
@@ -122,7 +124,7 @@ export default function DashboardPage() {
               {!collapsedNow && item.label}
             </button>
           ))}
-        </div>
+        </nav>
 
         {!drawer && (
           <button
@@ -135,7 +137,7 @@ export default function DashboardPage() {
           </button>
         )}
 
-        <div className={cn("flex-shrink-0 border-t border-border p-3", drawer ? "pb-6" : "pb-14")}>
+        <div className={cn("flex-shrink-0 border-t border-border p-3", drawer ? "pb-6" : "pb-5")}>
           <Button
             variant="outline"
             onClick={handleLogout}
@@ -154,12 +156,12 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="flex h-dvh overflow-hidden bg-background">
+    <div className="portal-theme portal-dashboard flex h-dvh overflow-hidden bg-background">
       {/* Desktop sidebar */}
       {!isMobile && (
         <div
           className="sticky top-0 h-screen flex-shrink-0 overflow-hidden border-r border-border bg-sidebar transition-[width] duration-200"
-          style={{ width: collapsed ? 80 : 220 }}
+          style={{ width: collapsed ? 78 : 248 }}
         >
           {renderNav()}
         </div>
@@ -168,11 +170,8 @@ export default function DashboardPage() {
       {/* Main area */}
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden bg-background">
         {/* Header */}
-        <div
-          className="flex h-[60px] flex-shrink-0 items-center justify-between border-b border-border"
-          style={{ padding: isMobile ? "0 16px" : "0 32px" }}
-        >
-          <div className="flex items-center gap-3">
+        <header className="portal-workspace-header">
+          <div className="flex min-w-0 items-center gap-2.5">
             {isMobile ? (
               <>
                 <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
@@ -184,40 +183,38 @@ export default function DashboardPage() {
                     {renderNav(true)}
                   </SheetContent>
                 </Sheet>
-                <span className="text-sm font-medium">
+                <span className="truncate text-sm font-semibold">
                   {renewing ? L.renew_subscription : MENU_ITEMS.find(item => item.key === tab)?.label}
                 </span>
               </>
             ) : (
-              <span className="text-sm text-muted-foreground">{L.header_portal}</span>
+              <span className="text-sm font-semibold text-foreground">{L.account_link}</span>
             )}
           </div>
 
-          <div className="flex items-center gap-3">
-            <button
-              onClick={toggle}
-              className="min-w-[34px] rounded-md border border-border bg-secondary px-2.5 py-1 text-xs text-muted-foreground"
-            >
-              {L.lang_toggle}
-            </button>
-            <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">
+          <div className="flex shrink-0 items-center gap-3">
+            <PortalLanguage />
+            <button type="button" aria-label={L.menu_settings} onClick={() => selectTab("settings")}
+              className="portal-avatar flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-extrabold text-primary-foreground">
               {(user?.email || "U")[0].toUpperCase()}
-            </div>
+            </button>
             {!isMobile && <span className="max-w-[40vw] truncate text-sm text-foreground">{user?.email || "—"}</span>}
           </div>
-        </div>
+        </header>
 
         {/* Content — only this area scrolls */}
-        <main key={tab}
-          className="flex-1 overflow-y-auto"
-          style={{
-            padding: isMobile ? "16px" : "32px 40px",
-            maxWidth: isMobile ? "100%" : 1100,
-            width: "100%",
-          }}
-        >
-          {renderTab()}
+        <main key={tab} className="min-h-0 flex-1 overflow-y-auto">
+          <div className="portal-workspace-content">{renderTab()}</div>
         </main>
+        {isMobile && (
+          <nav className="portal-bottom-nav" aria-label={L.dashboard_navigation}>
+            {MENU_ITEMS.map(({ key, label, icon }) => (
+              <button key={key} type="button" aria-current={tab === key ? "page" : undefined} onClick={() => selectTab(key)}>
+                {icon}<span>{label}</span>
+              </button>
+            ))}
+          </nav>
+        )}
       </div>
     </div>
   );

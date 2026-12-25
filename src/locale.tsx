@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState } from "react";
+import React, { createContext, useContext, useEffect, useState } from "react";
 
 export type Lang = "en" | "ru";
 
@@ -29,6 +29,7 @@ function ruPlural(n: number, one: string, few: string, many: string) {
 
 export interface Translations {
   lang_toggle: string;
+  lang_label: string;
   // Sidebar / header
   menu_subscription: string;
   menu_buy: string;
@@ -42,17 +43,29 @@ export interface Translations {
   nav_platform: string;
   nav_individuals: string;
   nav_business: string;
+  portal_apps_link: string;
   // Landing — hero
   hero_badge: string;
   hero_title_1: string;
   hero_title_2: string;
   hero_desc: string;
   btn_get_started: string;
+  hero_download: string;
   // Landing — stats
   stat_uptime: string;
   stat_nodes: string;
   stat_throughput: string;
   stat_support: string;
+  stat_protocols: string;
+  stat_speed_title: string;
+  stat_speed_description: string;
+  stat_routing_title: string;
+  stat_routing_description: string;
+  landing_faq: string;
+  landing_trial_question: string;
+  landing_trial_answer: string;
+  landing_setup_question: string;
+  landing_setup_answer: string;
   // Landing — features
   features_title: string;
   features_subtitle: string;
@@ -494,6 +507,7 @@ export interface Translations {
 
 const en: Translations = {
   lang_toggle: "EN",
+  lang_label: "Language",
   menu_subscription: "Subscriptions",
   menu_buy: "Buy",
   menu_devices: "Devices",
@@ -506,17 +520,29 @@ const en: Translations = {
   nav_platform: "Platform",
   nav_individuals: "For personal use",
   nav_business: "For teams",
+  portal_apps_link: "Apps",
   // Landing — hero
   hero_badge: "Privacy-first · Secure connectivity",
-  hero_title_1: "Secure & Privacy",
-  hero_title_2: "Access",
-  hero_desc: "Fast, encrypted connectivity designed to help protect your data on any network — for personal and team use.",
+  hero_title_1: "Internet",
+  hero_title_2: "without limits",
+  hero_desc: "Our service gives individuals and businesses fast, secure, and private internet access.",
   btn_get_started: "Get Started",
+  hero_download: "Download app",
   // Landing — stats
-  stat_uptime: "Uptime SLA",
+  stat_uptime: "Network uptime",
   stat_nodes: "Network Nodes",
   stat_throughput: "Peak Throughput",
   stat_support: "Support",
+  stat_protocols: "Modern protocols",
+  stat_speed_title: "No limits",
+  stat_speed_description: "No additional speed restrictions",
+  stat_routing_title: "Smart routing",
+  stat_routing_description: "Flexible traffic rules",
+  landing_faq: "Frequently asked questions",
+  landing_trial_question: "How do I start the free trial?",
+  landing_trial_answer: "Download CheezyVPN and register in the app to start the 14-day trial.",
+  landing_setup_question: "How do I use my existing subscription?",
+  landing_setup_answer: "Open your subscription link and follow the instructions to add it to a compatible app.",
   // Landing — features
   features_title: "Built for privacy and speed",
   features_subtitle: "Everything you need for a private, reliable connection — nothing you don't.",
@@ -953,6 +979,7 @@ const en: Translations = {
 
 const ru: Translations = {
   lang_toggle: "RU",
+  lang_label: "Язык",
   menu_subscription: "Подписки",
   menu_buy: "Купить",
   menu_devices: "Устройства",
@@ -965,17 +992,29 @@ const ru: Translations = {
   nav_platform: "Платформа",
   nav_individuals: "Для личного использования",
   nav_business: "Для команд",
+  portal_apps_link: "Приложения",
   // Landing — hero
   hero_badge: "Privacy-first · Защищенное подключение",
-  hero_title_1: "Безопасный и приватный",
-  hero_title_2: "доступ",
-  hero_desc: "Быстрое зашифрованное подключение, которое помогает защищать ваши данные в любой сети — для личного использования и команд.",
+  hero_title_1: "Интернет",
+  hero_title_2: "без границ",
+  hero_desc: "Наш сервис обеспечивает частным пользователям и компаниям быстрый, безопасный и конфиденциальный доступ в интернет.",
   btn_get_started: "Начать",
+  hero_download: "Скачать приложение",
   // Landing — stats
-  stat_uptime: "Гарантия работы",
+  stat_uptime: "Доступность сети",
   stat_nodes: "Серверов",
   stat_throughput: "Пиковая скорость",
   stat_support: "Поддержка",
+  stat_protocols: "Современные протоколы",
+  stat_speed_title: "Без лимитов",
+  stat_speed_description: "Без дополнительных ограничений скорости",
+  stat_routing_title: "Умная маршрутизация",
+  stat_routing_description: "Гибкие правила для трафика",
+  landing_faq: "Частые вопросы",
+  landing_trial_question: "Как получить 14 дней бесплатно?",
+  landing_trial_answer: "Скачайте CheezyVPN и зарегистрируйтесь в приложении, чтобы начать пробный период.",
+  landing_setup_question: "Как подключить существующую подписку?",
+  landing_setup_answer: "Откройте ссылку подписки и следуйте инструкции, чтобы добавить её в совместимое приложение.",
   // Landing — features
   features_title: "Создан для приватности и скорости",
   features_subtitle: "Всё необходимое для приватного и надёжного подключения — и ничего лишнего.",
@@ -1416,27 +1455,30 @@ interface LangCtx {
   lang: Lang;
   L: Translations;
   toggle: () => void;
+  selectLanguage: (language: Lang) => void;
 }
 
 const LangContext = createContext<LangCtx>({
   lang: "en",
   L: en,
   toggle: () => {},
+  selectLanguage: () => {},
 });
 
 export function LangProvider({ children }: { children: React.ReactNode }) {
   const [lang, setLang] = useState<Lang>(savedLang);
 
-  function toggle() {
-    setLang((prev) => {
-      const next: Lang = prev === "en" ? "ru" : "en";
-      try { localStorage.setItem(STORAGE_KEY, next); } catch {}
-      return next;
-    });
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
+
+  function selectLanguage(language: Lang) {
+    setLang(language);
+    try { localStorage.setItem(STORAGE_KEY, language); } catch {}
   }
 
   return (
-    <LangContext.Provider value={{ lang, L: T[lang], toggle }}>
+    <LangContext.Provider value={{ lang, L: T[lang], selectLanguage, toggle: () => selectLanguage(lang === "en" ? "ru" : "en") }}>
       {children}
     </LangContext.Provider>
   );

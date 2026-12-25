@@ -6,6 +6,7 @@ import WebApp from "./App";
 import { initAnalytics } from "./analytics";
 import "./index.css";
 import "./theme.css";
+import "./portal.css";
 
 // GitHub Pages SPA redirect: 404.html encodes the real path as /?p=/some/path
 const ghRedirect = new URLSearchParams(window.location.search).get("p");

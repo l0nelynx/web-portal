@@ -1,8 +1,15 @@
 import type { ReactNode } from "react";
 import { useState } from "react";
 import {
-  Users,
-  Globe,
+  Download,
+  Gift,
+  Gauge,
+  Layers,
+  Menu,
+  Network,
+  Plus,
+  ShieldCheck,
+  UserRound,
   Smartphone,
   Github,
   Check,
@@ -14,7 +21,7 @@ import {
   HelpCircle,
 } from "lucide-react";
 import { Link, useNavigate } from "react-router";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import BrandLogo from "../components/BrandLogo";
@@ -23,9 +30,10 @@ import { BRAND_NAME, BOT_URL } from "../branding";
 import { useLang } from "../locale";
 import { useAuth } from "../auth/AuthContext";
 import { HOME_TITLE, usePageMeta } from "../seo";
-import { useMediaQuery } from "../hooks/useMediaQuery";
+import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import PortalGlobe from "../components/PortalGlobe";
+import PortalLanguage from "../components/PortalLanguage";
 
-const STATS_VALUES = ["99.9%", "50+", "10 Gbps", "24/7"];
 const CLASH_PROTOCOLS = ["VLESS", "VMess", "Trojan", "Shadowsocks", "Hysteria 2", "WireGuard"];
 const CLASH_RELEASES_URL = "https://github.com/l0nelynx/CheezyClash/releases";
 const CHEEZY_RELEASES_URL = "https://github.com/l0nelynx/CheezyVPN-Releases/releases";
@@ -109,87 +117,19 @@ function PlatformBadges({ L }: { L: ReturnType<typeof useLang>["L"] }) {
   );
 }
 
-function ScreenContent({ variant }: { variant: AppId }) {
-  if (variant === "clash") {
-    return (
-      <>
-        {[1, 2, 3].map((i) => (
-          <div key={i} className="flex items-center gap-1.5 rounded-md bg-muted/60 px-1.5 py-1">
-            <div className={`h-1.5 w-1.5 rounded-full ${i === 1 ? "bg-emerald-500" : "bg-muted-foreground/30"}`} />
-            <div className="h-[5px] flex-1 rounded-sm bg-foreground/15" />
-          </div>
-        ))}
-      </>
-    );
-  }
-  return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-2">
-      <div className="h-11 w-11 rounded-full bg-primary/90 ring-[6px] ring-primary/15" />
-      <div className="h-1 w-10 rounded-sm bg-foreground/15" />
-    </div>
-  );
-}
-
-function DeviceMockup({ variant }: { variant: AppId }) {
-  return (
-    <div className="relative mb-2 h-[130px] w-[180px]">
-      {/* Laptop */}
-      <div className="absolute left-0 top-0">
-        {/* Screen */}
-        <div className="box-border flex w-[140px] flex-col gap-1.5 rounded-t-lg border border-b-0 border-border/70 bg-muted/10 p-2">
-          <ScreenContent variant={variant} />
-        </div>
-        {/* Base */}
-        <div className="-ml-2 h-2 w-[156px] rounded-b-md border border-t-border/80 border-border/60 bg-muted/30" />
-      </div>
-
-      {/* Phone (overlapping bottom-right) */}
-      <div className="absolute bottom-0 right-0 box-border flex h-[92px] w-[52px] flex-col gap-1 rounded-[10px] border border-border/70 bg-muted/10 p-1.5 shadow-lg">
-        <div className="mx-auto mb-0.5 h-[3px] w-3.5 rounded-sm bg-foreground/15" />
-        {variant === "clash" ? (
-          [1, 2].map((i) => (
-            <div key={i} className="flex items-center gap-1 rounded bg-muted/60 px-1 py-0.5">
-              <div className={`h-1 w-1 rounded-full ${i === 1 ? "bg-emerald-500" : "bg-muted-foreground/30"}`} />
-              <div className="h-[3px] flex-1 rounded-sm bg-foreground/15" />
-            </div>
-          ))
-        ) : (
-          <div className="flex flex-1 items-center justify-center">
-            <div className="h-5 w-5 rounded-full bg-primary/80" />
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-
 export default function LandingPage() {
   const navigate = useNavigate();
-  const { L, toggle } = useLang();
+  const { L, lang } = useLang();
   const { user } = useAuth();
-  const isMobile = !useMediaQuery("(min-width: 576px)");
   const [downloadApp, setDownloadApp] = useState<AppId | null>(null);
   const [downloadPlatform, setDownloadPlatform] = useState<DownloadPlatform>(() => defaultPlatform());
   usePageMeta({ title: HOME_TITLE, robots: "index, follow" });
-
-  const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
 
   const ARCH_OPTIONS = [
     { key: "arm64-v8a", label: L.arch_arm64_label, badge: L.arch_arm64_badge, desc: L.arch_arm64_desc, highlight: true },
     { key: "universal", label: L.arch_universal_label, badge: L.arch_universal_badge, desc: L.arch_universal_desc, highlight: true },
     { key: "armeabi-v7a", label: L.arch_armv7_label, desc: L.arch_armv7_desc },
     { key: "x86_64", label: L.arch_x86_label, desc: L.arch_x86_desc },
-  ];
-
-  const FEATURES = [
-    { icon: <Globe size={28} className="text-foreground" />, title: L.feat_infra_title, desc: L.feat_infra_desc },
-    { icon: <Users size={28} className="text-foreground" />, title: L.feat_audience_title, desc: L.feat_audience_desc },
-    {
-      icon: <Smartphone size={28} className="text-foreground" />,
-      title: L.feat_apps_title,
-      desc: L.feat_apps_desc,
-      onClick: () => scrollTo("apps"),
-    },
   ];
 
   const COMPARE_ROWS: { label: string; clash: boolean | string; cheezy: boolean | string }[] = [
@@ -201,154 +141,101 @@ export default function LandingPage() {
     { label: L.apps_row_opensource, clash: true, cheezy: L.apps_opensource_footnote },
   ];
 
-  const openDownload = (app: AppId) => {
-    setDownloadPlatform(defaultPlatform());
+  const openDownload = (app: AppId, platform = defaultPlatform()) => {
+    setDownloadPlatform(platform);
     setDownloadApp(app);
   };
 
-  const desktopOptions = downloadApp ? desktopDownloads(downloadApp, L) : null;
+  const desktopOptions = downloadApp && downloadPlatform !== "android"
+    ? desktopDownloads(downloadApp, L)[downloadPlatform]
+    : [];
 
-  const STATS = [
-    { value: STATS_VALUES[0], label: L.stat_uptime },
-    { value: STATS_VALUES[1], label: L.stat_nodes },
-    { value: STATS_VALUES[2], label: L.stat_throughput },
-    { value: STATS_VALUES[3], label: L.stat_support },
+  const features = [
+    { Icon: Layers, title: "VLESS + REALITY", label: L.stat_protocols },
+    { Icon: Gauge, title: L.stat_speed_title, label: L.stat_speed_description },
+    { Icon: ShieldCheck, title: new Intl.NumberFormat(lang, { style: "percent", maximumFractionDigits: 1 }).format(0.999), label: L.stat_uptime },
+    { Icon: Network, title: L.stat_routing_title, label: L.stat_routing_description },
   ];
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-background text-foreground">
-
-      {/* ── Navigation ─────────────────────────────────────────────────────── */}
-      <nav className="sticky top-0 z-[100] flex w-full items-center justify-between border-b border-border bg-background/95 px-4 py-3.5 backdrop-blur-xl sm:px-12 sm:py-[18px]">
-        <div className="flex items-center gap-2.5">
-          <BrandLogo size={isMobile ? 28 : 34} />
-          <span className="text-[15px] font-semibold tracking-tight text-foreground sm:text-lg">
-            {BRAND_NAME}
-          </span>
-        </div>
-
-        <div className="flex items-center gap-1.5 sm:gap-2">
-          <div className="hidden items-center sm:flex">
-            <Button asChild variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground">
-              <Link to="/instruction">{L.instruction_link}</Link>
+    <div className="portal-theme portal-landing min-h-screen bg-background text-foreground">
+      <header className="portal-top">
+        <div className="portal-wrap portal-top-row">
+          <Link className="portal-brand" to="/">
+            <BrandLogo size={42} style={{ flexShrink: 0 }} />
+            <span>{BRAND_NAME}</span>
+          </Link>
+          <nav className="portal-top-links" aria-label={L.dashboard_navigation}>
+            <a href="#apps">{L.portal_apps_link}</a>
+            <Link to="/instruction">{L.instruction_link}</Link>
+            <a href="#business">{L.nav_business}</a>
+            <a href="#faq">FAQ</a>
+          </nav>
+          <div className="portal-top-actions">
+            <PortalLanguage />
+            <Button asChild variant="outline" className="portal-account">
+              <Link to="/dashboard" aria-label={user ? L.account_link : L.btn_login}>
+                <UserRound aria-hidden />
+                <span>{user ? L.account_link : L.btn_login}</span>
+              </Link>
             </Button>
-            <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground" onClick={() => scrollTo("features")}>
-              {L.nav_solutions}
-            </Button>
-            <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground" onClick={() => scrollTo("stats")}>
-              {L.nav_platform}
-            </Button>
-            <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground" onClick={() => scrollTo("individuals")}>
-              {L.nav_individuals}
-            </Button>
-            <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground" onClick={() => scrollTo("business")}>
-              {L.nav_business}
-            </Button>
-          </div>
-
-          {/* Language toggle */}
-          <Button
-            variant="outline"
-            size="sm"
-            className="min-w-[34px] text-muted-foreground"
-            onClick={toggle}
-          >
-            {L.lang_toggle}
-          </Button>
-          <Button size="sm" asChild>
-            <Link to="/dashboard">{user ? L.account_link : isMobile ? L.btn_login : L.header_portal}</Link>
-          </Button>
-        </div>
-      </nav>
-
-      {/* ── Hero ───────────────────────────────────────────────────────────── */}
-      <section className="relative overflow-hidden px-5 py-16 text-center sm:px-6 sm:py-[100px]">
-        <div className="relative mx-auto max-w-[800px]">
-          <div className="mb-6 inline-block rounded-full border border-border bg-muted/40 px-3.5 py-1">
-            <span className="text-[13px] tracking-wide text-muted-foreground">
-              {L.hero_badge}
-            </span>
-          </div>
-
-          <h1 className="mb-5 text-[28px] font-bold leading-[1.15] tracking-tight text-foreground sm:text-6xl">
-            {L.hero_title_1}
-            <br />
-            <span className="text-foreground/90">{L.hero_title_2}</span>
-          </h1>
-
-          <p className="mx-auto mb-10 max-w-[560px] text-base leading-[1.7] text-muted-foreground sm:text-lg">
-            {L.hero_desc}
-          </p>
-
-          <div className="flex flex-wrap justify-center gap-3">
-            <Button
-              size="lg"
-              className="h-11 px-7 text-[15px] sm:h-[50px] sm:text-base"
-              onClick={() =>
-                BOT_URL
-                  ? window.open(BOT_URL, "_blank", "noopener")
-                  : navigate("/register")
-              }
-            >
-              {BOT_URL ? L.ind_cta : L.btn_get_started}
-            </Button>
-            <Button
-              variant="outline"
-              size="lg"
-              className="h-11 px-7 text-[15px] sm:h-[50px] sm:text-base"
-              asChild
-            >
-              <Link to="/dashboard">{user ? L.account_link : L.btn_login}</Link>
-            </Button>
+            <Sheet>
+              <SheetTrigger asChild>
+                <Button variant="ghost" size="icon" className="portal-mobile-menu" aria-label={L.dashboard_navigation}>
+                  <Menu aria-hidden />
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="right" aria-describedby={undefined}>
+                <SheetHeader><SheetTitle>{L.dashboard_navigation}</SheetTitle></SheetHeader>
+                <nav aria-label={L.dashboard_navigation} className="grid gap-1 px-4">
+                  <SheetClose asChild><Button asChild variant="ghost" className="justify-start"><a href="#apps">{L.portal_apps_link}</a></Button></SheetClose>
+                  <SheetClose asChild><Button asChild variant="ghost" className="justify-start"><Link to="/instruction">{L.instruction_link}</Link></Button></SheetClose>
+                  <SheetClose asChild><Button asChild variant="ghost" className="justify-start"><a href="#business">{L.nav_business}</a></Button></SheetClose>
+                  <SheetClose asChild><Button asChild variant="ghost" className="justify-start"><a href="#faq">FAQ</a></Button></SheetClose>
+                </nav>
+              </SheetContent>
+            </Sheet>
           </div>
         </div>
-      </section>
+      </header>
 
-      {/* ── Stats bar ──────────────────────────────────────────────────────── */}
-      <section id="stats" className="border-y border-border bg-muted/20 px-4 py-7 sm:px-12 sm:py-10">
-        <div className="flex flex-wrap justify-center gap-6 sm:gap-12">
-          {STATS.map((s) => (
-            <div key={s.label} className="min-w-[80px] text-center sm:min-w-[140px]">
-              <div className="text-2xl font-bold leading-none text-foreground sm:text-[32px]">
-                {s.value}
+      <main>
+        <div className="portal-wrap">
+          <section className="portal-hero">
+            <div className="portal-hero-copy">
+              <button type="button" className="portal-trial" onClick={() => openDownload("cheezy")}>
+                <Gift size={16} aria-hidden />{L.apps_trial_badge}
+              </button>
+              <h1>{L.hero_title_1}<br /><span>{L.hero_title_2}</span></h1>
+              <p>{L.hero_desc}</p>
+              <div className="portal-hero-actions">
+                <Button onClick={() => openDownload("cheezy")}>
+                  <Download aria-hidden />{L.hero_download}
+                </Button>
+                <Button variant="outline" asChild>
+                  <Link to="/instruction"><BookOpen aria-hidden />{L.setup_connection}</Link>
+                </Button>
               </div>
-              <div className="mt-1.5 text-xs text-muted-foreground">
-                {s.label}
+              <div className="portal-platforms">
+                {PLATFORM_BADGES.map(({ key, labelKey, icon }) => (
+                  <button type="button" key={key} onClick={() => openDownload("cheezy", key)}>
+                    {icon}{L[labelKey]}
+                  </button>
+                ))}
               </div>
             </div>
-          ))}
-        </div>
-      </section>
+            <PortalGlobe className="portal-hero-globe" />
+          </section>
 
-      {/* ── Features ───────────────────────────────────────────────────────── */}
-      <section id="features" className="mx-auto max-w-[1200px] px-4 py-14 sm:px-12 sm:py-24">
-        <div className="mb-9 text-center sm:mb-16">
-          <h2 className="mb-3 text-[26px] font-bold text-foreground sm:text-4xl">
-            {L.features_title}
-          </h2>
-          <p className="text-base text-muted-foreground">
-            {L.features_subtitle}
-          </p>
+          <ul className="portal-feature-panel">
+            {features.map(({ Icon, label, title }) => (
+              <li key={title}>
+                <Icon size={28} aria-hidden />
+                <div><strong>{title}</strong><p>{label}</p></div>
+              </li>
+            ))}
+          </ul>
         </div>
-
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
-          {FEATURES.map((f) => (
-            <Card
-              key={f.title}
-              className={`h-full p-5 transition-colors sm:p-7 ${f.onClick ? "cursor-pointer hover:border-emerald-500/40" : ""}`}
-              onClick={f.onClick}
-            >
-              <div className="mb-3.5">{f.icon}</div>
-              <h4 className="mb-2 text-[17px] font-bold text-foreground">
-                {f.title}
-              </h4>
-              <p className="m-0 leading-relaxed text-muted-foreground">
-                {f.desc}
-              </p>
-            </Card>
-          ))}
-        </div>
-      </section>
 
       {/* ── Apps comparison ───────────────────────────────────────────────── */}
       <section id="apps" className="mx-auto max-w-[1100px] px-4 py-14 sm:px-12 sm:py-24">
@@ -362,8 +249,8 @@ export default function LandingPage() {
         </div>
 
         <div className="grid grid-cols-1 items-stretch gap-6 sm:grid-cols-2">
-          <Card className="flex h-full flex-col p-6 sm:p-8">
-            <DeviceMockup variant="clash" />
+          <Card className="portal-panel flex h-full flex-col p-6 sm:p-8">
+            <div className="portal-app-icon"><Terminal size={25} aria-hidden /></div>
             <div className="mb-2 mt-5 flex items-center gap-2">
               <Github size={18} className="text-muted-foreground" />
               <span className="text-xs uppercase tracking-wide text-muted-foreground">
@@ -408,11 +295,11 @@ export default function LandingPage() {
             </div>
           </Card>
 
-          <Card className="relative flex h-full flex-col border-emerald-500/30 bg-emerald-500/5 p-6 sm:p-8">
-            <div className="absolute right-4 top-4 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-3 py-1">
-              <span className="text-[11px] font-semibold text-emerald-500">{L.apps_trial_badge}</span>
+          <Card className="portal-panel relative flex h-full flex-col p-6 sm:p-8">
+            <div className="absolute right-4 top-4 rounded-full border border-primary/25 bg-primary/10 px-3 py-1">
+              <span className="text-[11px] font-semibold text-primary">{L.apps_trial_badge}</span>
             </div>
-            <DeviceMockup variant="cheezy" />
+            <div className="portal-app-icon"><BrandLogo size={34} /></div>
             <div className="mb-2 mt-5 flex items-center gap-2">
               <Smartphone size={18} className="text-foreground" />
               <span className="text-xs uppercase tracking-wide text-foreground">
@@ -459,10 +346,10 @@ export default function LandingPage() {
               <span className="text-[13px] text-foreground/85 sm:text-sm">{row.label}</span>
               <div className="text-center">
                 {row.clash === true ? (
-                  <Check size={16} className="inline-block text-emerald-500" />
+                  <Check size={16} className="inline-block text-primary" />
                 ) : row.clash ? (
                   <span title={String(row.clash)} className="inline-block">
-                    <HelpCircle size={16} className="text-emerald-500" aria-label="Footnote" />
+                    <HelpCircle size={16} className="text-primary" aria-label="Footnote" />
                   </span>
                 ) : (
                   <X size={16} className="inline-block text-muted-foreground/40" />
@@ -470,10 +357,10 @@ export default function LandingPage() {
               </div>
               <div className="text-center">
                 {row.cheezy === true ? (
-                  <Check size={16} className="inline-block text-emerald-500" />
+                  <Check size={16} className="inline-block text-primary" />
                 ) : row.cheezy ? (
                   <span title={String(row.cheezy)} className="inline-block">
-                    <HelpCircle size={16} className="text-emerald-500" aria-label="Footnote" />
+                    <HelpCircle size={16} className="text-primary" aria-label="Footnote" />
                   </span>
                 ) : (
                   <X size={16} className="inline-block text-muted-foreground/40" />
@@ -487,9 +374,9 @@ export default function LandingPage() {
       {/* ── For individuals ────────────────────────────────────────────────── */}
       <section
         id="individuals"
-        className="mx-4 mb-10 rounded-xl border border-emerald-500/20 bg-emerald-500/5 px-6 py-10 text-center sm:mx-12 sm:mb-16 sm:px-10 sm:py-16"
+        className="mx-4 mb-10 rounded-xl border border-primary/20 bg-primary/5 px-6 py-10 text-center sm:mx-12 sm:mb-16 sm:px-10 sm:py-16"
       >
-        <span className="text-[13px] tracking-wide text-emerald-500">
+        <span className="text-[13px] tracking-wide text-primary">
           {L.ind_badge}
         </span>
         <h2 className="my-3 text-[22px] font-bold text-foreground sm:text-[30px]">
@@ -526,6 +413,21 @@ export default function LandingPage() {
           <PartnershipForm />
         </Card>
       </section>
+
+      <section id="faq" className="portal-wrap portal-faq">
+        <h2>{L.landing_faq}</h2>
+        <div>
+          <details>
+            <summary>{L.landing_trial_question}<Plus size={19} aria-hidden /></summary>
+            <p>{L.landing_trial_answer}</p>
+          </details>
+          <details>
+            <summary>{L.landing_setup_question}<Plus size={19} aria-hidden /></summary>
+            <p>{L.landing_setup_answer} <Link to="/instruction" className="text-primary underline">{L.instruction_link}</Link></p>
+          </details>
+        </div>
+      </section>
+      </main>
 
       {/* ── Footer ─────────────────────────────────────────────────────────── */}
       <footer className="border-t border-border px-4 py-8 sm:px-12">
@@ -585,11 +487,8 @@ export default function LandingPage() {
             <DialogTitle>
               {downloadApp === "clash" ? L.apps_clash_title : L.apps_cheezy_title}
             </DialogTitle>
+            <DialogDescription>{L.download_modal_subtitle}</DialogDescription>
           </DialogHeader>
-
-          <p className="mb-2 text-muted-foreground">
-            {L.download_modal_subtitle}
-          </p>
 
           <div className="mb-2 grid grid-cols-2 gap-2">
             {PLATFORM_BADGES.map(({ key, labelKey, icon }) => (
@@ -605,21 +504,21 @@ export default function LandingPage() {
             ))}
           </div>
 
-          {downloadPlatform === "android" ? (
+          {downloadPlatform === "android" && downloadApp ? (
             <>
               <p className="mb-3 text-[13px] text-muted-foreground">
                 {L.arch_modal_subtitle}
               </p>
               <div className="flex flex-col gap-2.5">
                 {ARCH_OPTIONS.map((opt) => (
-                  <div
+                  <a
                     key={opt.key}
-                    onClick={() => {
-                      if (downloadApp) window.open(apkUrl(downloadApp, opt.key), "_blank", "noopener");
-                      setDownloadApp(null);
-                    }}
+                    href={apkUrl(downloadApp, opt.key)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => setDownloadApp(null)}
                     className={`flex cursor-pointer flex-col gap-1 rounded-xl border p-4 transition-colors hover:bg-accent/50 ${
-                      opt.highlight ? "border-emerald-500/30 bg-emerald-500/5" : "border-border bg-muted/20"
+                      opt.highlight ? "border-primary/25 bg-primary/5" : "border-border bg-muted/20"
                     }`}
                   >
                     <div className="flex items-center gap-2">
@@ -627,19 +526,19 @@ export default function LandingPage() {
                         {opt.label}
                       </span>
                       {opt.badge && (
-                        <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-500">
+                        <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary">
                           {opt.badge}
                         </span>
                       )}
                     </div>
                     <span className="text-[13px] text-muted-foreground">{opt.desc}</span>
-                  </div>
+                  </a>
                 ))}
               </div>
             </>
           ) : (
             <div className="flex flex-col gap-2.5">
-              {(desktopOptions?.[downloadPlatform] ?? []).map((opt) => (
+              {desktopOptions.map((opt) => (
                 <a
                   key={opt.url}
                   href={opt.url}
