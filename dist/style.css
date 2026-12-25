@@ -32,11 +32,11 @@ nav a:hover,.plain:hover,footer a:hover,.language:hover,.accent,em{color:var(--y
 .account{font-size:.94rem;min-height:44px;background:#15161a;padding:0 18px;border-radius:11px;gap:9px}
 .account b,.menu,.homelink,.bottom{display:none}
 .hero{position:relative;display:flex;align-items:center;min-height:clamp(590px,47vw,705px);padding:62px 0;isolation:isolate}
-.earth{position:absolute;z-index:-1;right:-3%;width:54%;top:50%;transform:translateY(-49%);mix-blend-mode:screen;pointer-events:none}
+.earth{position:absolute;z-index:-1;right:-3%;width:54%;top:50%;transform:translateY(-49%);pointer-events:none}
 .earth img{width:100%;height:auto}
-.earth i{position:absolute;top:29.43%;left:55.02%;width:2.4%;aspect-ratio:1;border:1px solid #ffe741;border-radius:100%;transform:translate(-50%,-50%);animation:pulse 4s infinite ease-out}
-.earth i:nth-of-type(2){left:28.9%;top:52.47%;animation-delay:-2.3s}
-.earth i:last-child{left:85.57%;top:37.32%;animation-delay:-1.3s}
+.earth i{position:absolute;top:26.1%;left:56.5%;width:2.4%;aspect-ratio:1;border:1px solid #ffe741;border-radius:100%;transform:translate(-50%,-50%);animation:pulse 4s infinite ease-out}
+.earth i:nth-of-type(2){left:23.8%;top:61.5%;animation-delay:-2.3s}
+.earth i:last-child{left:88.7%;top:36.7%;animation-delay:-1.3s}
 @keyframes pulse{0%,30%{opacity:0}32%{opacity:.9}68%,100%{opacity:0;transform:translate(-50%,-50%) scale(3.2)}}
 @media(prefers-reduced-motion:reduce){.earth i{animation:none}}
 .pill,.demo,.status{border-radius:100px;border:1px solid #ffeb2736;background:#ffea270c;color:var(--yellow);font-size:.875rem;line-height:1.4;padding:7px 14px;gap:8px;font-weight:650;width:fit-content}
@@ -181,8 +181,6 @@ progress::-moz-progress-bar{background:var(--yellow)}
 @media(max-width:359px){
  .top .language{display:none}.platforms{gap:8px;font-size:.75rem}.workspace .actions{flex-direction:column;align-items:stretch}.bottom a{font-size:.66rem}.workspace .tools{gap:5px}.workspace .metric{padding:12px 8px}.metalabel{font-size:.8rem}footer .brand{font-size:.85rem}
 }
-.earth{isolation:isolate;mix-blend-mode:normal;background:var(--bg);mask-image:radial-gradient(closest-side,#000 89%,transparent 100%)}
-.earth img{mix-blend-mode:screen}
 html[lang=en] .hero h1{font-size:min(5.8vw,5.6rem)}
 #notice:not(:empty){width:max-content;max-width:90%;text-align:center}
 @media(max-width:740px){
