@@ -35,7 +35,7 @@ function landing(){
  <div class="actions">${button('download0',I('download')+getApp(),'btn primary')}${button('guide',I('book-open')+guide())}</div>
  <div class="platforms">${platforms.map((p,i)=>button('platform'+i,I(logos[i],i===3?23:17)+p,'plain')).join('')}</div>
  </div>
- <div class="earth" aria-hidden="true"><img src="globe.webp" alt="" width="1254" height="1254"><i></i><i></i><i></i></div>
+ <div class="earth" aria-hidden="true"><img src="eclipse.webp" alt="" width="1254" height="1254"><i></i><i></i><i></i></div>
  </section>
  <div class="stats">${stats.map(([icon,value,title])=>`<div>${I(icon,34)}<div><strong>${value}</strong><span>${title}</span></div></div>`).join('')}</div>
  <section class="lower" id="apps"><h2>${t('Выберите приложение','Choose your app')}</h2>
