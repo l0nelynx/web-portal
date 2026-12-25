@@ -18,7 +18,17 @@ THIS SOFTWARE.
 <defs>
  <radialGradient id="corona"><stop offset="0%" stop-color="#ffcc00" stop-opacity="0"/><stop offset="78%" stop-color="#ffcc00" stop-opacity="0.05"/><stop offset="82%" stop-color="#ffb900" stop-opacity="0.16"/><stop offset="85%" stop-color="#ffcb00" stop-opacity="0.34"/><stop offset="86%" stop-color="#ffdb32" stop-opacity="0.72"/><stop offset="87%" stop-color="#ffcf1b" stop-opacity="0.4"/><stop offset="90%" stop-color="#ffb400" stop-opacity="0.12"/><stop offset="95%" stop-color="#ffb400" stop-opacity="0.03"/><stop offset="100%" stop-color="#ffb400" stop-opacity="0"/></radialGradient>
  <radialGradient id="sunlight"><stop offset="0%" stop-color="#ffe926" stop-opacity="1"/><stop offset="72%" stop-color="#fff44a" stop-opacity="1"/><stop offset="89%" stop-color="#ffe000" stop-opacity="1"/><stop offset="97%" stop-color="#ffeb19" stop-opacity="1"/><stop offset="99.2%" stop-color="#fff536" stop-opacity="1"/><stop offset="100%" stop-color="#fffbbd" stop-opacity="1"/></radialGradient>
- <clipPath id="solar-edge"><circle cx="456" cy="541" r="404"/></clipPath>
+ <mask id="cheese-holes" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1000" mask-type="luminance">
+  <rect width="1000" height="1000" fill="#fff"/>
+  <g fill="#000">
+   <circle cx="150" cy="309" r="14"/>
+   <circle cx="116" cy="410" r="27"/>
+   <circle cx="141" cy="606" r="18"/>
+   <circle cx="202" cy="847" r="42"/>
+   <circle cx="558" cy="881" r="21"/>
+   <circle cx="703" cy="829" r="11"/>
+  </g>
+ </mask>
  <clipPath id="horizon"><circle cx="548" cy="448" r="397"/></clipPath>
  <radialGradient id="ocean" cx="30%" cy="17%" r="85%"><stop offset="0%" stop-color="#282e39" stop-opacity="1"/><stop offset="34%" stop-color="#171b23" stop-opacity="1"/><stop offset="65%" stop-color="#0c1018" stop-opacity="1"/><stop offset="90%" stop-color="#070a10" stop-opacity="1"/><stop offset="100%" stop-color="#10151e" stop-opacity="1"/></radialGradient>
  <radialGradient id="silver" cx="26%" cy="12%" r="88%"><stop offset="0%" stop-color="#ffffff" stop-opacity="1"/><stop offset="35%" stop-color="#dbe1ec" stop-opacity="1"/><stop offset="63%" stop-color="#969fac" stop-opacity="1"/><stop offset="83%" stop-color="#6f788d" stop-opacity="1"/><stop offset="100%" stop-color="#3a4558" stop-opacity="1"/></radialGradient>
@@ -28,17 +38,9 @@ THIS SOFTWARE.
  <mask id="lit-side"><rect x="150" y="50" width="796" height="796" fill="url(#ambient)"/></mask>
  <radialGradient id="beacon"><stop offset="0%" stop-color="#ffffff" stop-opacity="1"/><stop offset="13%" stop-color="#fff777" stop-opacity="1"/><stop offset="24%" stop-color="#ffea00" stop-opacity="0.92"/><stop offset="40%" stop-color="#ffce00" stop-opacity="0.5"/><stop offset="58%" stop-color="#ffcc00" stop-opacity="0.18"/><stop offset="100%" stop-color="#ffc400" stop-opacity="0"/></radialGradient>
 </defs>
-<g id="sun">
+<g id="sun" mask="url(#cheese-holes)">
  <circle cx="456" cy="541" r="468" fill="url(#corona)"/>
  <circle id="solar-disc" cx="456" cy="541" r="404" fill="url(#sunlight)"/>
- <g id="cheese-holes" clip-path="url(#solar-edge)" fill="#06070a">
-  <circle cx="150" cy="309" r="14"/>
-  <circle cx="116" cy="410" r="27"/>
-  <circle cx="141" cy="606" r="18"/>
-  <circle cx="202" cy="847" r="42"/>
-  <circle cx="558" cy="881" r="21"/>
-  <circle cx="703" cy="829" r="11"/>
- </g>
 </g>
 <g id="earth">
  <circle id="planet" cx="548" cy="448" r="397" fill="url(#ocean)"/>
