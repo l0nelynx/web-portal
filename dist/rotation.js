@@ -3,7 +3,7 @@
 const rotation = (() => {
   const TAU = Math.PI * 2, rad = Math.PI/180, radius = 428
   const tilt = 22*rad, ct = Math.cos(tilt), st = Math.sin(tilt)
-  const period = 96000
+  const period = 112000
   const clamp = x => Math.max(0, Math.min(1,x))
   const smooth = x => { x=clamp(x); return x*x*(3-2*x) }
   function position(lon,lat) {
@@ -157,18 +157,19 @@ const rotation = (() => {
       ctx.globalAlpha=visibility
       const size=.64+.36*Math.sqrt(z)
       ctx.scale(size,size)
-      const glow=ctx.createRadialGradient(0,0,0,0,0,46)
-      for(const [t,col] of [[0,'#fff'],[.18,'#fff653'],[.32,'#ffde00bd'],[.54,'#ffd60048'],[1,'#ffbd0000']])glow.addColorStop(t,col)
-      ctx.fillStyle=glow;ctx.fillRect(-46,-46,92,92)
-      ctx.strokeStyle='#ffea37';ctx.lineWidth=1.5
+      const halo=38
+      const glow=ctx.createRadialGradient(0,0,0,0,0,halo)
+      for(const [t,col] of [[0,'#ffe997'],[.20,'#ffdc50bd'],[.38,'#ffd63868'],[.65,'#ffcb2222'],[1,'#ffc01a00']])glow.addColorStop(t,col)
+      ctx.fillStyle=glow;ctx.fillRect(-halo,-halo,2*halo,2*halo)
+      ctx.strokeStyle='#f4d964';ctx.lineWidth=1.5
       for(const r of [16,23]){
-        ctx.globalAlpha=visibility*(r===16?1:.64)
+        ctx.globalAlpha=visibility*(r===16 ? .65 : .33)
         ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.stroke()
       }
-      ctx.globalAlpha=visibility*.55*(1-pulse)**2
+      ctx.globalAlpha=visibility*.26*(1-pulse)**2
       ctx.beginPath();ctx.arc(0,0,23+29*pulse,0,TAU);ctx.stroke()
       ctx.globalAlpha=visibility
-      ctx.fillStyle='#fffef1';ctx.beginPath();ctx.arc(0,0,7.6,0,TAU);ctx.fill()
+      ctx.fillStyle='#fff0a5';ctx.beginPath();ctx.arc(0,0,7.2,0,TAU);ctx.fill()
       ctx.restore()
     })
   }
