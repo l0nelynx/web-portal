@@ -41,7 +41,37 @@ const rotation = (() => {
     }
     return paths
   }
-  const lines=[graticule(),...decode(reliefData)]
+  // A uniform cubic B-spline expressed as Bézier spans. Wrap the control
+  // points of closed contours, so their tangents and curvature match at the seam.
+  // Orthographic projection is linear, so these controls can be built just once.
+  function spline(a){
+    const end=a.length-3
+    const loop=a[0]===a[end] && a[1]===a[end+1] && a[2]===a[end+2]
+    const b=new Float32Array(3+3*end)
+    for(let i=0;i<=end;i+=3){
+      const k=i*3
+      for(let j=0;j<3;j++){
+        const p=a[i+j]
+        const prev=i>0?a[i-3+j]:loop?a[end-3+j]:2*p-a[3+j]
+        const next=i<end?a[i+3+j]:loop?a[3+j]:2*p-a[end-3+j]
+        b[k+j]=(prev+4*p+next)/6
+        if(i<end){
+          b[k+3+j]=(2*p+next)/3
+          b[k+6+j]=(p+2*next)/3
+        }
+      }
+      // Keep joins on the sphere and preserve their shared tangent.
+      const fix=1/Math.hypot(b[k],b[k+1],b[k+2])-1
+      for(let j=0;j<3;j++){
+        const d=fix*b[k+j]
+        b[k+j]+=d
+        if(i>0)b[k-3+j]+=d
+        if(i<end)b[k+3+j]+=d
+      }
+    }
+    return b
+  }
+  const lines=[graticule(),...decode(reliefData)].map(layer=>layer.map(spline))
   const styles=[[1.05,.21],[1.04,.28],[1.36,.41],[1.23,.74],[1.65,.88],[2.12,1]]
   const sites=[[-72,41],[-47,-12],[10,51],[0,9],[26,-26],[73,22],[80,57],
     [-122,38],[139,36],[151,-33],[-158,21],[175,-18],[-149,60],[-72,-34],[105,1]]
@@ -88,37 +118,34 @@ const rotation = (() => {
     const z=c*v[2]-s*v[0]
     return [radius*(c*v[0]+s*v[2]),radius*(st*z-ct*v[1]),ct*z+st*v[1]]
   }
-  // Stroke each elevation band once. Clip at the horizon in camera space,
-  // and smooth the spherical polyline with quadratic segments.
   function relief(ctx,paths,s,c){
+    // Project the cubic control points with the same rotation as the nodes.
+    const xx=radius*c,xz=radius*s,yx=-radius*st*s,yy=-radius*ct,yz=radius*st*c
     ctx.beginPath()
     for(const a of paths){
-      let active=false,px=0,py=0,pz=0
-      for(let i=0;i<a.length;i+=3){
-        const depth=c*a[i+2]-s*a[i], z=ct*depth+st*a[i+1]
-        if(z<0&&!active){pz=z;continue}
-        const x=radius*(c*a[i]+s*a[i+2]),y=radius*(st*depth-ct*a[i+1])
-        if(z>=0){
-          if(!active){
-            if(i>0){
-              const d=c*a[i-1]-s*a[i-3],t=z/(z-pz)
-              const lastX=radius*(c*a[i-3]+s*a[i-1]),lastY=radius*(st*d-ct*a[i-2])
-              ctx.moveTo(x+(lastX-x)*t,y+(lastY-y)*t)
-              ctx.lineTo(x,y)
-            }else ctx.moveTo(x,y)
-          }else ctx.quadraticCurveTo(px,py,(px+x)*.5,(py+y)*.5)
-          active=true
-        }else{
-          const t=pz/(pz-z)
-          ctx.quadraticCurveTo(px,py,px+(x-px)*t,py+(y-py)*t)
-          active=false
+      let pz=ct*(c*a[2]-s*a[0])+st*a[1]
+      let px=xx*a[0]+xz*a[2],py=yx*a[0]+yy*a[1]+yz*a[2]
+      if(pz>=0)ctx.moveTo(px,py)
+      for(let i=9;i<a.length;i+=9){
+        const z=ct*(c*a[i+2]-s*a[i])+st*a[i+1]
+        const x=xx*a[i]+xz*a[i+2],y=yx*a[i]+yy*a[i+1]+yz*a[i+2]
+        if(z>=0&&pz>=0){
+          ctx.bezierCurveTo(
+            xx*a[i-6]+xz*a[i-4], yx*a[i-6]+yy*a[i-5]+yz*a[i-4],
+            xx*a[i-3]+xz*a[i-1], yx*a[i-3]+yy*a[i-2]+yz*a[i-1],
+            x,y)
+        }else if(z>=0||pz>=0){
+          // Intersect the short boundary span with the camera's horizon.
+          const t=pz/(pz-z),hx=px+(x-px)*t,hy=py+(y-py)*t
+          if(pz<0){ctx.moveTo(hx,hy);ctx.lineTo(x,y)}
+          else ctx.lineTo(hx,hy)
         }
         px=x;py=y;pz=z
       }
-      if(active)ctx.lineTo(px,py)
     }
     ctx.stroke()
   }
+
   function drawNodes(ctx,s,c,time){
     sites.forEach((v,i)=>{
       const [x,y,z]=project(v,s,c)
@@ -152,30 +179,46 @@ const rotation = (() => {
     const ctx=canvas.getContext('2d')
     if(!ctx)return
     const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+    // Each 2:1 pass samples the centres of four adjacent source pixels.
+    // Avoid fractional browser scaling of thin, continuously moving isolines.
+    const surface=()=>document.createElement('canvas').getContext('2d')
+    const hi=surface(),mid=surface()
     let light,raf=0,previous=0,inView=false,dead=false
     function draw(){
       if(!light)return
-      const w=canvas.width,scale=w/1000
+      const w=hi.canvas.width,scale=w/1000
       const angle=elapsed*TAU/period-6*rad,s=Math.sin(angle),c=Math.cos(angle)
-      ctx.setTransform(scale,0,0,scale,w/2,w/2)
-      ctx.clearRect(-500,-500,1000,1000)
-      ctx.beginPath();ctx.arc(0,0,radius,0,TAU)
-      ctx.fillStyle='#000';ctx.fill()
-      ctx.lineJoin=ctx.lineCap='round'
-      ctx.strokeStyle='#fff'
+      hi.setTransform(scale,0,0,scale,w/2,w/2)
+      hi.clearRect(-500,-500,1000,1000)
+      hi.beginPath();hi.arc(0,0,radius,0,TAU)
+      hi.fillStyle='#000';hi.fill()
+      hi.lineJoin=hi.lineCap='round'
+      hi.strokeStyle='#fff'
       for(let i=0;i<lines.length;i++){
-        ctx.lineWidth=styles[i][0];ctx.globalAlpha=styles[i][1]
-        relief(ctx,lines[i],s,c)
+        hi.lineWidth=styles[i][0];hi.globalAlpha=styles[i][1]
+        relief(hi,lines[i],s,c)
       }
-      ctx.globalAlpha=1
-      ctx.drawImage(light,-500,-500,1000,1000)
-      const rim=ctx.createLinearGradient(-300,300,300,-300)
+      hi.globalAlpha=1
+      const m=mid.canvas.width
+      let paint=hi
+      if(m>0){
+        mid.setTransform(1,0,0,1,0,0)
+        mid.clearRect(0,0,m,m)
+        mid.drawImage(hi.canvas,0,0,m,m)
+        mid.setTransform(m/1000,0,0,m/1000,m/2,m/2)
+        paint=mid
+      }
+      paint.drawImage(light,-500,-500,1000,1000)
+      const rim=paint.createLinearGradient(-300,300,300,-300)
       rim.addColorStop(0,'#fffbb0');rim.addColorStop(.42,'#ffe536')
       rim.addColorStop(.59,'#ffffff74');rim.addColorStop(1,'#ffffff48')
-      ctx.strokeStyle=rim;ctx.lineWidth=1.65
-      ctx.beginPath();ctx.arc(0,0,radius,0,TAU);ctx.stroke()
-      drawNodes(ctx,s,c,elapsed)
+      paint.strokeStyle=rim;paint.lineWidth=1.65
+      paint.beginPath();paint.arc(0,0,radius,0,TAU);paint.stroke()
+      drawNodes(paint,s,c,elapsed)
+      ctx.clearRect(0,0,canvas.width,canvas.height)
+      ctx.drawImage(paint.canvas,0,0,canvas.width,canvas.height)
     }
+
     function frame(t){
       if(previous)elapsed+=Math.min(80,t-previous)
       previous=t
@@ -187,21 +230,27 @@ const rotation = (() => {
       if(!dead&&inView&&!document.hidden&&!reduced.matches)raf=requestAnimationFrame(frame)
     }
     function resize(){
-      const w=Math.min(1600,Math.round(canvas.clientWidth*Math.max(1.6,Math.min(devicePixelRatio,2.5))))
+      const w=Math.min(1440,Math.round(canvas.getBoundingClientRect().width*devicePixelRatio))
       if(!w||(light&&canvas.width===w))return
       canvas.width=canvas.height=w
-      light=illumination(w)
+      const factor=w<=650?4:2
+      hi.canvas.width=hi.canvas.height=w*factor
+      // The 2x path needs no intermediate canvas. Release it on large screens.
+      mid.canvas.width=mid.canvas.height=factor===4?2*w:0
+      light=illumination(2*w)
       draw()
     }
     const sizeObserver=new ResizeObserver(resize)
     const visibility=new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;sync()})
     sizeObserver.observe(canvas);visibility.observe(canvas)
+    window.addEventListener('resize',resize)
     document.addEventListener('visibilitychange',sync)
     reduced.addEventListener('change',sync)
     resize()
     dispose=()=>{
       dead=true;cancelAnimationFrame(raf)
       sizeObserver.disconnect();visibility.disconnect()
+      window.removeEventListener('resize',resize)
       document.removeEventListener('visibilitychange',sync)
       reduced.removeEventListener('change',sync)
       light=null;dispose=()=>{}
